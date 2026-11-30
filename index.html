@@ -412,7 +412,10 @@ select,
 .detail .buriharuSpeechBubble p{font-size:14px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere;color:#ecf5ff;margin:0}
 @media(max-width:700px){.blogGuidePage{padding:18px 14px;margin:15px auto 32px}.blogGuideCard{grid-template-columns:1fr;padding:13px;gap:14px}.blogGuidePortraitFrame{min-height:190px}.blogGuidePortraitFrame img{max-height:230px;width:min(100%,220px)}.blogGuideCopy{padding:3px 4px 10px}.blogGuideCopy h2{margin:7px 0 11px}.blogGuideLead{font-size:14px}.profileSwitcher{gap:7px}.profileSwitcher .btn{font-size:11px;flex:1;min-width:120px}}
 @media(max-width:480px){.buriharuReviewSummary{grid-template-columns:75px minmax(0,1fr);gap:10px;padding:12px 9px}.buriharuReviewPortrait img{width:76px;height:76px}.buriharuSummaryProfileLink{font-size:9px}.buriharuSpeechBubble{padding:12px}.detail .buriharuSpeechBubble p{font-size:12px;line-height:1.8}.buriharuSummaryHead{gap:5px}.buriharuSummaryHead span{font-size:9px;letter-spacing:0}.buriharuSummaryHead strong{font-size:13px}}
-</style><style id="profile-upload-style">.uploadPreview{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}.uploadPreview img{width:90px;height:90px;object-fit:cover;border:2px solid #76c4b2;border-radius:6px}.uploadPreview small{color:#a9dcca}</style></head><body>
+</style><style id="profile-upload-style">.uploadPreview{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}.uploadPreview img{width:90px;height:90px;object-fit:cover;border:2px solid #76c4b2;border-radius:6px}.uploadPreview small{color:#a9dcca}</style><style id="home-ranking-tie-compact">/* 同率1位が多数ある場合はトップカードで2作品まで＋etc... */
+.homeRankTitleLimited{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;margin-bottom:4px}
+.homeRankMore{font:700 12px/1.4 Orbitron,'Noto Sans JP',sans-serif;color:#a3e8d2;letter-spacing:1px;margin:0 0 8px}
+</style></head><body>
 <header class="siteHeader">
  <div class="wrap top">
   <a href="#reviews" class="brand" aria-label="セーブしました。 レビュートップへ"><span class="brandMark">▣</span>セーブしました。<small>PERSONAL GAME SAVE FILE</small></a>
@@ -614,7 +617,18 @@ function renderHighlights(){
    setHighlightArtwork(now,playing?libraryCoverURL(playing):'');
    now.innerHTML=playing?`<h3 class="homeItemTitle">${safe(playing.title)}</h3><div class="homeItemMeta">${safe(playing.platform||'')}</div><a class="homeMiniButton" href="#nowplaying">ライブラリを見る ↗</a>`:'<span class="homeMuted">プレイ中のゲームはまだありません。</span>';
  }
- if(stack){const scored=items.filter(rankingEligible);const year=new Date().getFullYear();const current=scored.filter(x=>Number(rankingClearedDate(x).slice(0,4))===year).sort((a,b)=>Number(b.points)-Number(a.points));const best=current[0];const leaders=best?current.filter(x=>Number(x.points)===Number(best.points)):[];setHighlightArtwork(stack,best?reviewImage(best):'');stack.innerHTML=best?`<h3 class="homeItemTitle">${leaders.length>1?'同率1位':'1位'} ${safe(leaders.map(x=>x.title).join(' ／ '))}</h3><div class="homeItemMeta">${year}年 ／ ${Number(best.points)}点 ／ ${rank(Number(best.points))}ランク</div><a class="homeMiniButton" href="#ranking">年間ランキングを見る ↗</a>`:`<h3 class="homeItemTitle">${year} YEAR RANKING</h3><div class="homeItemMeta">今年クリアした採点済みゲームはまだありません。</div><a class="homeMiniButton" href="#ranking">過去のランキングを見る ↗</a>`}
+ if(stack){
+   const scored=items.filter(rankingEligible);
+   const year=new Date().getFullYear();
+   const current=scored.filter(x=>Number(rankingClearedDate(x).slice(0,4))===year).sort((a,b)=>Number(b.points)-Number(a.points));
+   const best=current[0];
+   const leaders=best?current.filter(x=>Number(x.points)===Number(best.points)):[];
+   // トップのカードのみ最大2本まで表示。年間ランキングの本体は省略しない。
+   const leadersTitle=leaders.slice(0,2).map(x=>x.title).join(' ／ ');
+   const hasExtraLeaders=leaders.length>2;
+   setHighlightArtwork(stack,best?reviewImage(best):'');
+   stack.innerHTML=best?`<h3 class="homeItemTitle${hasExtraLeaders?' homeRankTitleLimited':''}">${leaders.length>1?'同率1位':'1位'} ${safe(leadersTitle)}</h3>${hasExtraLeaders?'<div class="homeRankMore" aria-label="ほかにも同率1位の作品があります">etc...</div>':''}<div class="homeItemMeta">${year}年 ／ ${Number(best.points)}点 ／ ${rank(Number(best.points))}ランク</div><a class="homeMiniButton" href="#ranking">年間ランキングを見る ↗</a>`:`<h3 class="homeItemTitle">${year} YEAR RANKING</h3><div class="homeItemMeta">今年クリアした採点済みゲームはまだありません。</div><a class="homeMiniButton" href="#ranking">過去のランキングを見る ↗</a>`;
+ }
 
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-highlight-review]');if(t)detail(t.dataset.highlightReview)});
