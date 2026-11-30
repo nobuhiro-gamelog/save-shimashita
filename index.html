@@ -415,11 +415,35 @@ select,
 </style><style id="profile-upload-style">.uploadPreview{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}.uploadPreview img{width:90px;height:90px;object-fit:cover;border:2px solid #76c4b2;border-radius:6px}.uploadPreview small{color:#a9dcca}</style><style id="home-ranking-tie-compact">/* 同率1位が多数ある場合はトップカードで2作品まで＋etc... */
 .homeRankTitleLimited{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;margin-bottom:4px}
 .homeRankMore{font:700 12px/1.4 Orbitron,'Noto Sans JP',sans-serif;color:#a3e8d2;letter-spacing:1px;margin:0 0 8px}
+
+/* Smartphone-only collapsible main navigation: no changes to desktop layout. */
+.mobileMenuToggle{display:none}
+@media(max-width:700px){
+  .siteHeader .top{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .siteHeader .brand{align-self:flex-start;margin:0 0 10px}
+  .siteHeader .mobileMenuToggle{
+    display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:46px;
+    margin:0;padding:10px 16px;cursor:pointer;color:#a4f2d9;background:#142839;
+    border:1px solid #5f8e91;border-radius:5px;box-shadow:2px 3px 0 #07131c;
+    font:800 13px/1.4 'Noto Sans JP',sans-serif;letter-spacing:.07em;
+  }
+  .siteHeader .mobileMenuToggle:focus-visible{outline:2px solid #ffd166;outline-offset:3px}
+  .mobileMenuBars{display:inline-flex;flex-direction:column;gap:4px}
+  .mobileMenuBars i{display:block;width:17px;height:2px;background:currentColor;border-radius:1px}
+  .mobileMenuCaret{font-size:15px;transition:transform .18s ease}
+  .siteHeader.mobileNavOpen .mobileMenuCaret{transform:rotate(180deg)}
+  .siteHeader .headerNav{display:none!important}
+  .siteHeader.mobileNavOpen .headerNav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;width:100%;margin:9px 0 0;padding:0;background:transparent;border:0;box-shadow:none}
+  .siteHeader.mobileNavOpen .headerNav a{width:100%;min-width:0;min-height:43px}
+  .siteHeader.mobileNavOpen .headerNav a:last-child{grid-column:1/-1}
+}
 </style></head><body>
 <header class="siteHeader">
  <div class="wrap top">
   <a href="#reviews" class="brand" aria-label="セーブしました。 レビュートップへ"><span class="brandMark">▣</span>セーブしました。<small>PERSONAL GAME SAVE FILE</small></a>
-<nav class="blogNav headerNav" aria-label="ブログ内メニュー">
+<button type="button" class="mobileMenuToggle" id="mobileMenuToggle" aria-controls="sitePrimaryNav" aria-expanded="false" aria-label="メニューを開く"><span class="mobileMenuBars" aria-hidden="true"><i></i><i></i><i></i></span><span id="mobileMenuToggleLabel">メニュー</span><span class="mobileMenuCaret" aria-hidden="true">▾</span></button>
+<nav id="sitePrimaryNav" class="blogNav headerNav" aria-label="ブログ内メニュー">
  <a href="#reviews" data-nav="reviews" aria-current="page"><svg class="pixelIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>レビューログ</a>
  <a href="#library" data-nav="library"><svg class="pixelIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 5h4v15H4zM10 4h4v16h-4zM16 6h4v14h-4z"/></svg>ゲームライブラリ</a>
  <a href="#ranking" data-nav="ranking"><svg class="pixelIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 19h16M6 17V9h4v8M14 17V5h4v12M15 3l1-1 1 1"/></svg>年間ランキング</a>
@@ -1096,4 +1120,33 @@ bootstrap();initPages();
  window.addEventListener('pageshow',()=>{clearAutoFill();setTimeout(clearAutoFill,250);setTimeout(clearAutoFill,1500)});
  setTimeout(clearAutoFill,100);setTimeout(clearAutoFill,900);setTimeout(clearAutoFill,2500);
 })();
-</script></body></html>
+</script>
+<script id="mobileNavController">
+(function(){
+  const header=document.querySelector('.siteHeader');
+  const toggle=document.getElementById('mobileMenuToggle');
+  const nav=document.getElementById('sitePrimaryNav');
+  if(!header||!toggle||!nav)return;
+  function setOpen(open){
+    header.classList.toggle('mobileNavOpen',open);
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.setAttribute('aria-label',open?'メニューを閉じる':'メニューを開く');
+    const label=document.getElementById('mobileMenuToggleLabel');
+    if(label)label.textContent=open?'メニューを閉じる':'メニュー';
+  }
+  toggle.addEventListener('click',()=>setOpen(!header.classList.contains('mobileNavOpen')));
+  nav.addEventListener('click',e=>{
+    if(e.target.closest('a[href]'))setOpen(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&header.classList.contains('mobileNavOpen')){
+      setOpen(false);toggle.focus();
+    }
+  });
+  if(window.matchMedia){
+    const mq=window.matchMedia('(min-width: 701px)');
+    if(mq.addEventListener)mq.addEventListener('change',e=>{if(e.matches)setOpen(false)});
+  }
+})();
+</script>
+</body></html>
